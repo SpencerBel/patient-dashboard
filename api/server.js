@@ -33,7 +33,7 @@ app.get('/api/insurance', async (req, res) => {
     }
 });
 
-app.get('/api/patient/:id', async (req, res) => {
+app.get('/api/patients/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const { rows } = await pool.query(
@@ -55,7 +55,7 @@ app.get('/api/patient/:id', async (req, res) => {
 
 app.get('/api/patients', async (req, res) => {
   try {
-    const { smoker, region, sex, children } = req.query;
+    const { patient_id, age, bmi, smoker, region, sex, children, charges } = req.query;
     
     // Check valid regions were entered
     if (smoker && !SMOKER_VALUES.includes(smoker)) { 
@@ -75,6 +75,18 @@ app.get('/api/patients', async (req, res) => {
     const params = [];
 
     // Create statements used in WHERE clause based on entered regions
+    if (patient_id) {
+      params.push(patient_id);
+      conditions.push(`patient_id = $${params.length}`)
+    }
+    if (age) {
+      params.push(age);
+      conditions.push(`age = $${params.length}`)
+    }
+    if (bmi) {
+      params.push(bmi);
+      conditions.push(`bmi = $${params.length}`)
+    }
     if (smoker) {
       params.push(smoker);
       conditions.push(`smoker = $${params.length}`);
@@ -86,6 +98,10 @@ app.get('/api/patients', async (req, res) => {
     if (sex) {
       params.push(sex);
       conditions.push(`sex = $${params.length}`);
+    }
+    if (charges) {
+      params.push(charges);
+      conditions.push(`charges = $${params.length}`)
     }
     if (children) {
       if (children == 'yes') {

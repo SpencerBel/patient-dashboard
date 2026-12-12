@@ -1,4 +1,4 @@
-# patient-insights
+# patient-dashboard
 
 ## Objective: 
 Create a data pipeline to move patient insurance data from Kaggle 

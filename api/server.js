@@ -1,4 +1,4 @@
-// API for patient insights dashboard
+// API for patient dashboard
 
 const express = require('express');
 const { Pool } = require('pg');

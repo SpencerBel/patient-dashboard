@@ -1,58 +1,155 @@
-import { useState } from "react";
+import { useState } from 'react';
 
-type Patient = {
-  patient_id: string;
-  age: string;
-  sex: string;
-  bmi: number;
-  children: string;
-  smoker: string;
-  region: string;
-  charges: number;
+type PatientFilters = {
+  patient_id: string | null;
+  age: string | null;
+  sex: string | null;
+  bmi: string | null;
+  children: string | null;
+  smoker: string | null;
+  region: string | null;
+  charges: string | null;
 };
 
+// -------- Filter option that uses a text box --------
 
+type FilterTextProps = {
+  label: string;
+  value: string | null;
+  onChange: (value : string | null) => void;
+}
 
-function PatientForm() {
-  const [item, setItem] = useState<Patient | null>(null)
-  const [patientId, setPatientId] = useState("")
+function FilterText({label, value, onChange}: FilterTextProps) {
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const enteredValue = e.target.value;
+
+    if (enteredValue == "") {
+      onChange(null)
+    } else {
+      onChange(enteredValue);
+    }
+  }
+
+  const inputValue = value === null ? "" : value;
 
   return (
-    <>
-      <form onSubmit={async (e) => {
-        e.preventDefault();
-        try {
-          const res = await fetch(
-            `http://localhost:8080/api/patient/${encodeURIComponent(patientId)}`
-          );
-          if (!res.ok) {
-            setItem(null);
-            return;
-          }
-          const json: Patient = await res.json();
-          setItem(json);
-        } catch (err) {
-          console.log("Failed to fetch", err)
-        }
-      }}>
-        <label>Enter Patient Data: 
-            <input type="text" onChange={e => setPatientId(e.target.value)}></input>
-            <button type="submit">Submit</button>
-        </label>
-      </form>
-      {item && 
-      <>
-        <p>Patient ID: {item.patient_id}</p>
-        <p>Age: {item.age}</p>
-        <p>Sex: {item.sex}</p>
-        <p>BMI: {item.bmi}</p>
-        <p>Children: {item.children}</p>
-        <p>Smoker: {item.smoker}</p>
-        <p>Region: {item.region}</p>
-        <p>Charges: {item.charges}</p>
-      </>
-      }
-    </> 
+    <label>
+      {label}
+      <input type="text" value={inputValue} onChange={handleChange}/>
+    </label>
+  )
+}
+
+// -------- Filter option that uses radio buttons --------
+
+type FilterSelectProps = {
+  label: string;
+  options: string[];
+  selected: string | null;
+  onChange: (value: string | null) => void;
+}
+
+function FilterSelect({label, options, selected, onChange}: FilterSelectProps) {
+  function handleChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const chosenValue = e.target.value;
+
+    if (chosenValue == "") {
+      onChange(null);
+    } else {
+      onChange(chosenValue);
+    }
+  }
+
+  const selectValue = selected === null ? "" : selected;
+
+  return (
+    <label>
+      {label}
+      <select value={selectValue} onChange={handleChange}>
+        <option value="">Any</option>
+        {options.map(option => (
+          <option key="option" value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+// -------- Main form to hold filters --------
+
+function PatientForm() {
+  const [filters, setFilters] = useState<PatientFilters>({
+    patient_id: null,
+    age: null,
+    sex: null,
+    bmi: null,
+    children: null,
+    smoker: null,
+    region: null,
+    charges: null
+  })
+
+  function updateFilter(field: keyof PatientFilters, value: string | null) {
+    setFilters(previous => ({ ...previous, [field]: value }));
+  }
+
+  return (
+    <form name="patient-select">
+      <FilterText 
+        label="Patient ID: "
+        value={filters.patient_id}
+        onChange={value => updateFilter("patient_id", value)}
+      />
+
+      <FilterText 
+        label="Age: "
+        value={filters.age}
+        onChange={value => updateFilter("age", value)}
+      />
+
+      <FilterSelect 
+        label="Sex: "
+        options={["Male", "Female"]}
+        selected={filters.sex}
+        onChange={value => updateFilter("sex", value)}
+      />
+      
+      <FilterText 
+        label="BMI: "
+        value={filters.bmi}
+        onChange={value => updateFilter("bmi", value)}
+      />
+
+      <FilterSelect 
+        label="Children: "
+        options={["Yes", "No"]}
+        selected={filters.children}
+        onChange={value => updateFilter("children", value)}
+      />
+
+      <FilterSelect 
+        label="Smoker: "
+        options={["Yes", "No"]}
+        selected={filters.smoker}
+        onChange={value => updateFilter("smoker", value)}
+      />
+
+      <FilterSelect 
+        label="Region: "
+        options={["Northeast", "Northwest", "Southeast", "Southwest"]}
+        selected={filters.region}
+        onChange={value => updateFilter("region", value)}
+      />
+
+      <FilterText 
+        label="Charges: "
+        value={filters.charges}
+        onChange={value => updateFilter("charges", value)}
+      />
+      
+    </form>
   )
 }
 
